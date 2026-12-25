@@ -268,6 +268,18 @@ msgstr "Tage behalten"
 msgid "Delete older backups of this profile on this site. 0 = no limit. The newest backup is always kept."
 msgstr "Ältere Backups dieses Profils auf dieser Website löschen. 0 = unbegrenzt. Das neueste Backup bleibt immer erhalten."
 
+msgid "Keep weekly backups"
+msgstr "Wöchentliche Backups behalten"
+
+msgid "In addition to the two limits above: keep the newest backup of each of the last n weeks (Monday to Sunday) that have a backup of this profile. The current week counts. 0 = off."
+msgstr "Zusätzlich zu den beiden Grenzen oben: das neueste Backup aus jeder der letzten n Wochen (Montag bis Sonntag) behalten, in denen es ein Backup dieses Profils gibt. Die laufende Woche zählt mit. 0 = aus."
+
+msgid "Keep monthly backups"
+msgstr "Monatliche Backups behalten"
+
+msgid "In addition: keep the newest backup of each of the last n months that have a backup of this profile. The current month counts. 0 = off."
+msgstr "Zusätzlich: das neueste Backup aus jedem der letzten n Monate behalten, in denen es ein Backup dieses Profils gibt. Der laufende Monat zählt mit. 0 = aus."
+
 msgid "Off-site copy"
 msgstr "Externe Kopie"
 
@@ -291,6 +303,18 @@ msgstr "Auf dem SFTP-Server Tage behalten"
 
 msgid "0 = no limit. The newest backup is always kept."
 msgstr "0 = unbegrenzt. Das neueste Backup bleibt immer erhalten."
+
+msgid "Keep weekly on SFTP server"
+msgstr "Wöchentliche auf dem SFTP-Server behalten"
+
+msgid "In addition: keep the newest backup of each of the last n weeks that have one. 0 = off."
+msgstr "Zusätzlich: das neueste Backup aus jeder der letzten n Wochen behalten, in denen es eines gibt. 0 = aus."
+
+msgid "Keep monthly on SFTP server"
+msgstr "Monatliche auf dem SFTP-Server behalten"
+
+msgid "In addition: keep the newest backup of each of the last n months that have one. 0 = off."
+msgstr "Zusätzlich: das neueste Backup aus jedem der letzten n Monate behalten, in denen es eines gibt. 0 = aus."
 
 msgid "Notification"
 msgstr "Benachrichtigung"
@@ -553,6 +577,12 @@ msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] "%d Tag"
 msgstr[1] "%d Tage"
+
+msgid "%d weekly"
+msgstr "%d wöchentliche"
+
+msgid "%d monthly"
+msgstr "%d monatliche"
 
 msgid "all"
 msgstr "alle"

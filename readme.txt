@@ -4,7 +4,7 @@ Tags: backup, database backup, scheduled backup, cron, zip
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.5.2
+Stable tag: 0.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ RMD Backup WordPress creates one zip per run with the files and the database of 
 
 * Profiles for what to back up: database, WordPress core, wp-config.php, plugins, themes, uploads, rest of wp-content, with exclusion rules. Full, database-only, files-only, content-only and uploads-only profiles are prepared.
 * Hourly, daily, weekly or monthly schedules per profile.
-* Retention by number and age; the newest backup is always kept.
+* Retention by number and age, plus weekly and monthly backups that are kept longer; the newest backup is always kept.
 * A log for every run, viewable in the admin; old logs are deleted automatically.
 * Email after errors or after every run, with the log attached.
 * Encryption with age: only the public key is stored on the site.
@@ -41,6 +41,9 @@ Unpack the zip, upload the files into the WordPress folder and import database.s
 In wp-content/rmd-backup-wordpress/backups, protected by deny rules. Define RMD_BWP_STORAGE_DIR in wp-config.php to use a folder outside the web root.
 
 == Changelog ==
+
+= 0.6.0 =
+* New: staged retention per profile. "Keep weekly backups" and "Keep monthly backups" keep the newest backup of each of the last n weeks and months in addition to the limits by number and age, separately for the site and the SFTP server.
 
 = 0.5.2 =
 * New: after a successful SFTP connection test, the plugin offers to schedule the full backup (monthly by default) with a random start time between 02:00 and 04:00.
