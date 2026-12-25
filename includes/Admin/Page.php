@@ -505,6 +505,8 @@ final class Page {
 		echo '<table class="form-table" role="presentation"><tbody>';
 		self::number_field( 'keep_count', __( 'Keep backups', 'rmd-backup-wordpress' ), (int) $values['keep_count'], 0, 1000, __( 'Number of newest backups of this profile to keep on this site. 0 = no limit.', 'rmd-backup-wordpress' ) );
 		self::number_field( 'keep_days', __( 'Keep for days', 'rmd-backup-wordpress' ), (int) $values['keep_days'], 0, 3650, __( 'Delete older backups of this profile on this site. 0 = no limit. The newest backup is always kept.', 'rmd-backup-wordpress' ) );
+		self::number_field( 'keep_weekly', __( 'Keep weekly backups', 'rmd-backup-wordpress' ), (int) $values['keep_weekly'], 0, 1000, __( 'In addition to the two limits above: keep the newest backup of each of the last n weeks (Monday to Sunday) that have a backup of this profile. The current week counts. 0 = off.', 'rmd-backup-wordpress' ) );
+		self::number_field( 'keep_monthly', __( 'Keep monthly backups', 'rmd-backup-wordpress' ), (int) $values['keep_monthly'], 0, 1000, __( 'In addition: keep the newest backup of each of the last n months that have a backup of this profile. The current month counts. 0 = off.', 'rmd-backup-wordpress' ) );
 		echo '</tbody></table>';
 
 		echo '<h3>' . esc_html__( 'Off-site copy', 'rmd-backup-wordpress' ) . '</h3>';
@@ -520,6 +522,8 @@ final class Page {
 		);
 		self::number_field( 'remote_keep_count', __( 'Keep on SFTP server', 'rmd-backup-wordpress' ), (int) $values['remote_keep_count'], 0, 1000, __( 'Number of newest backups of this profile to keep on the SFTP server. 0 = no limit. Keep more than on the site, so a copy that pulls from the server (e.g. a NAS) has time to fetch them.', 'rmd-backup-wordpress' ) );
 		self::number_field( 'remote_keep_days', __( 'Keep on SFTP server for days', 'rmd-backup-wordpress' ), (int) $values['remote_keep_days'], 0, 3650, __( '0 = no limit. The newest backup is always kept.', 'rmd-backup-wordpress' ) );
+		self::number_field( 'remote_keep_weekly', __( 'Keep weekly on SFTP server', 'rmd-backup-wordpress' ), (int) $values['remote_keep_weekly'], 0, 1000, __( 'In addition: keep the newest backup of each of the last n weeks that have one. 0 = off.', 'rmd-backup-wordpress' ) );
+		self::number_field( 'remote_keep_monthly', __( 'Keep monthly on SFTP server', 'rmd-backup-wordpress' ), (int) $values['remote_keep_monthly'], 0, 1000, __( 'In addition: keep the newest backup of each of the last n months that have one. 0 = off.', 'rmd-backup-wordpress' ) );
 		echo '</tbody></table>';
 
 		echo '<h3>' . esc_html__( 'Notification', 'rmd-backup-wordpress' ) . '</h3>';
@@ -939,15 +943,15 @@ final class Page {
 	}
 
 	private static function keep_label( Profile $profile ): string {
-		$label = self::retention_label( $profile->keep_count, $profile->keep_days );
+		$label = self::retention_label( $profile->keep_count, $profile->keep_days, $profile->keep_weekly, $profile->keep_monthly );
 		if ( ! $profile->remote ) {
 			return $label;
 		}
 		/* translators: 1: retention on the site, 2: retention on the SFTP server */
-		return sprintf( __( 'site: %1$s; SFTP: %2$s', 'rmd-backup-wordpress' ), $label, self::retention_label( $profile->remote_keep_count, $profile->remote_keep_days ) );
+		return sprintf( __( 'site: %1$s; SFTP: %2$s', 'rmd-backup-wordpress' ), $label, self::retention_label( $profile->remote_keep_count, $profile->remote_keep_days, $profile->remote_keep_weekly, $profile->remote_keep_monthly ) );
 	}
 
-	private static function retention_label( int $count, int $days ): string {
+	private static function retention_label( int $count, int $days, int $weekly, int $monthly ): string {
 		$parts = [];
 		if ( $count > 0 ) {
 			/* translators: %d: number of backups */
@@ -957,7 +961,18 @@ final class Page {
 			/* translators: %d: number of days */
 			$parts[] = sprintf( _n( '%d day', '%d days', $days, 'rmd-backup-wordpress' ), $days );
 		}
-		return [] === $parts ? __( 'all', 'rmd-backup-wordpress' ) : implode( ', ', $parts );
+		if ( [] === $parts ) {
+			return __( 'all', 'rmd-backup-wordpress' );
+		}
+		if ( $weekly > 0 ) {
+			/* translators: %d: number of weeks */
+			$parts[] = sprintf( __( '%d weekly', 'rmd-backup-wordpress' ), $weekly );
+		}
+		if ( $monthly > 0 ) {
+			/* translators: %d: number of months */
+			$parts[] = sprintf( __( '%d monthly', 'rmd-backup-wordpress' ), $monthly );
+		}
+		return implode( ', ', $parts );
 	}
 
 	private static function trigger_label( string $trigger ): string {

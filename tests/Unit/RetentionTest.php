@@ -40,6 +40,37 @@ final class RetentionTest extends TestCase {
 		self::assertSame( [], Retention::expired( self::items( 50 ), 1, 7, self::NOW ) );
 	}
 
+	public function test_weekly_and_monthly_are_kept_beyond_the_limits(): void {
+		// NOW is Friday 2027-01-15 08:00 UTC; daily backups for 60 days.
+		$expired = Retention::expired( self::items( ...range( 0, 59 ) ), 0, 7, self::NOW, 4, 3 );
+		$kept    = array_values( array_diff( array_map( static fn( int $d ): string => 'b' . $d, range( 0, 59 ) ), $expired ) );
+
+		// 0-7: last 7 days. 5, 12, 19: Sundays of the three weeks before the current one.
+		// 15: 2026-12-31, 46: 2026-11-30 (January is covered by the newest backup).
+		self::assertSame( [ 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b12', 'b15', 'b19', 'b46' ], $kept );
+	}
+
+	public function test_weekly_counts_only_weeks_with_backups(): void {
+		// 40 is a Sunday, 41 the Saturday before it.
+		self::assertSame( [ 'b1', 'b41', 'b100' ], Retention::expired( self::items( 0, 1, 40, 41, 100 ), 1, 0, self::NOW, 2, 0 ) );
+	}
+
+	public function test_periods_follow_the_time_zone(): void {
+		// 2026-12-31 23:30 UTC is already January in Berlin.
+		$items = [
+			[
+				'name'    => 'new',
+				'created' => self::NOW,
+			],
+			[
+				'name'    => 'edge',
+				'created' => 1798759800,
+			],
+		];
+		self::assertSame( [], Retention::expired( $items, 1, 0, self::NOW, 0, 2 ) );
+		self::assertSame( [ 'edge' ], Retention::expired( $items, 1, 0, self::NOW, 0, 2, new \DateTimeZone( 'Europe/Berlin' ) ) );
+	}
+
 	public function test_no_limits_keep_everything(): void {
 		self::assertSame( [], Retention::expired( self::items( 1, 100, 1000 ), 0, 0, self::NOW ) );
 	}

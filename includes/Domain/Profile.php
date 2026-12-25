@@ -67,7 +67,11 @@ final class Profile {
 		public readonly string $notify_email,
 		public readonly bool $remote,
 		public readonly int $remote_keep_count,
-		public readonly int $remote_keep_days
+		public readonly int $remote_keep_days,
+		public readonly int $keep_weekly = 0,
+		public readonly int $keep_monthly = 0,
+		public readonly int $remote_keep_weekly = 0,
+		public readonly int $remote_keep_monthly = 0
 	) {}
 
 	/**
@@ -75,24 +79,28 @@ final class Profile {
 	 */
 	public static function defaults(): array {
 		return [
-			'id'                 => '',
-			'name'               => '',
-			'parts'              => self::PARTS,
-			'exclude_patterns'   => self::DEFAULT_EXCLUDES,
-			'db_all_tables'      => false,
-			'db_exclude_tables'  => [],
-			'db_skip_transients' => true,
-			'schedule'           => 'manual',
-			'time'               => '03:00',
-			'weekday'            => 1,
-			'monthday'           => 1,
-			'keep_count'         => self::DEFAULT_KEEP,
-			'keep_days'          => 0,
-			'notify'             => 'problems',
-			'notify_email'       => '',
-			'remote'             => false,
-			'remote_keep_count'  => 7,
-			'remote_keep_days'   => 0,
+			'id'                  => '',
+			'name'                => '',
+			'parts'               => self::PARTS,
+			'exclude_patterns'    => self::DEFAULT_EXCLUDES,
+			'db_all_tables'       => false,
+			'db_exclude_tables'   => [],
+			'db_skip_transients'  => true,
+			'schedule'            => 'manual',
+			'time'                => '03:00',
+			'weekday'             => 1,
+			'monthday'            => 1,
+			'keep_count'          => self::DEFAULT_KEEP,
+			'keep_days'           => 0,
+			'notify'              => 'problems',
+			'notify_email'        => '',
+			'remote'              => false,
+			'remote_keep_count'   => 7,
+			'remote_keep_days'    => 0,
+			'keep_weekly'         => 0,
+			'keep_monthly'        => 0,
+			'remote_keep_weekly'  => 0,
+			'remote_keep_monthly' => 0,
 		];
 	}
 
@@ -183,7 +191,11 @@ final class Profile {
 			$email,
 			self::bool( $raw, 'remote' ),
 			self::int( $raw, 'remote_keep_count', 0, 1000 ),
-			self::int( $raw, 'remote_keep_days', 0, 3650 )
+			self::int( $raw, 'remote_keep_days', 0, 3650 ),
+			self::int( $raw, 'keep_weekly', 0, 1000 ),
+			self::int( $raw, 'keep_monthly', 0, 1000 ),
+			self::int( $raw, 'remote_keep_weekly', 0, 1000 ),
+			self::int( $raw, 'remote_keep_monthly', 0, 1000 )
 		);
 
 		return [

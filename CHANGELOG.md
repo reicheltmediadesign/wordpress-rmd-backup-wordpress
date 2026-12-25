@@ -5,6 +5,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-25
+
+### Added
+
+- Staged retention per profile: *Keep weekly backups* and *Keep monthly backups* keep the newest backup of each of the last *n* weeks and months, in addition to *Keep backups* / *Keep for days*. Example: daily backups with *Keep for days* 7, 4 weekly and 12 monthly backups. The same two fields exist for the SFTP server. Default 0 (off), so existing profiles behave as before.
+
 ## [0.5.2] – 2026-11-18
 
 ### Added

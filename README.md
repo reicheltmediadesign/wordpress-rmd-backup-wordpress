@@ -7,7 +7,7 @@ Lightweight backup plugin for WordPress. Every run creates **one zip** with the 
 - **One zip per run** with the files, the database dump (`database.sql.gz`) and `backup-info.json` (site address, WordPress, PHP and database version, table prefix, profile).
 - **Profiles** for what to back up. Prepared on activation: *Full backup*, *Database only*, *Files only*, *Content only (wp-content)* and *Uploads only*. Each profile combines the parts database, WordPress core, `wp-config.php`, plugins, themes, uploads and the rest of `wp-content`, with its own exclusion rules in `.gitignore` syntax.
 - **Schedules** per profile: hourly, daily, weekly or monthly at a set time in the site's time zone, or only manually.
-- **Retention** per profile, separately for the site (default: 3) and the SFTP server (default: 7): keep the newest *n* backups and/or backups younger than *n* days. The newest backup is never deleted.
+- **Retention** per profile, separately for the site (default: 3) and the SFTP server (default: 7): keep the newest *n* backups and/or backups younger than *n* days, and on top of that one backup per week and per month for as many weeks and months as you like (e.g. daily backups for 7 days, then weekly ones for a month, then monthly ones for a year). The newest backup is never deleted.
 - **Log for every run** with environment, tables, file counts, warnings, errors and duration. Viewable and downloadable in the admin; old logs are deleted automatically.
 - **Encryption** with [age](https://age-encryption.org): only your public key is stored on the site, so neither a compromised site nor a leaked off-site copy can read the backups. Decrypt with the age command line tool and your private key.
 - **Off-site copy via SFTP** (e.g. STRATO HiDrive): encrypted backups are uploaded in resumable chunks to a folder per site. Every site logs in with its own SSH key (works with HiDrive two-factor authentication), the server's host key is pinned, and the retention rules apply there as well.
@@ -131,9 +131,12 @@ The plugin does not restore backups; do it by hand:
 | Day of the week / month | Monday / 1 | For weekly / monthly runs (day 1–28). |
 | Keep backups | 3 | Newest backups of this profile to keep on the site. 0 = no limit. |
 | Keep for days | 0 | Delete older backups of this profile on the site. 0 = no limit. |
+| Keep weekly backups | 0 | In addition to the two limits above: keep the newest backup of each of the last *n* weeks (Monday to Sunday, site time zone) that have a backup of this profile. The current week counts. 0 = off. |
+| Keep monthly backups | 0 | In addition: keep the newest backup of each of the last *n* months that have a backup of this profile. The current month counts. 0 = off. |
 | Upload to SFTP | off | Also upload the encrypted backup to the SFTP server. Needs encryption and a tested connection. |
 | Keep on SFTP server | 7 | Newest backups of this profile to keep on the SFTP server. Keep more than on the site, so a copy that pulls from the server (e.g. a NAS) has time to fetch them. 0 = no limit. |
 | Keep on SFTP server for days | 0 | 0 = no limit. The newest backup is always kept. |
+| Keep weekly / monthly on SFTP server | 0 / 0 | Like *Keep weekly backups* and *Keep monthly backups*, for the SFTP server. |
 | Send email | Only after warnings or errors | Never, only after warnings or errors, or after every run. |
 | Recipient | empty | Empty = default recipient from the settings, otherwise the administration email address. |
 

@@ -88,6 +88,8 @@ final class ProfileTest extends TestCase {
 				'time'               => '4:05',
 				'weekday'            => '7',
 				'keep_days'          => '30',
+				'keep_weekly'        => '4',
+				'remote_keep_monthly' => '12',
 				'notify'             => 'always',
 				'notify_email'       => 'ops@example.com',
 			]
@@ -101,6 +103,10 @@ final class ProfileTest extends TestCase {
 		self::assertSame( '04:05', $profile->time );
 		self::assertSame( 7, $profile->weekday );
 		self::assertSame( 30, $profile->keep_days );
+		self::assertSame( 4, $profile->keep_weekly );
+		self::assertSame( 0, $profile->keep_monthly );
+		self::assertSame( 0, $profile->remote_keep_weekly );
+		self::assertSame( 12, $profile->remote_keep_monthly );
 		self::assertSame( 'always', $profile->notify );
 		self::assertTrue( $profile->is_scheduled() );
 	}
