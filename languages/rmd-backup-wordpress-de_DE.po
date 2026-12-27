@@ -969,3 +969,90 @@ msgstr "Es gibt kein Komplett-Backup-Profil ohne Zeitplan."
 
 msgid "Schedule set for \"%1$s\": %2$s."
 msgstr "Zeitplan für „%1$s“ eingestellt: %2$s."
+
+msgid "BackWPup"
+msgstr "BackWPup"
+
+msgid "Backups, logs and work files that BackWPup left on this site. BackWPup changed its folder and file names several times and no longer cleans up everything it once wrote. Here you can see what is still there and delete it; this does not need BackWPup to be installed."
+msgstr "Backups, Logs und Arbeitsdateien, die BackWPup auf dieser Website hinterlassen hat. BackWPup hat seine Ordner- und Dateinamen mehrfach geändert und räumt nicht mehr alles auf, was es einmal geschrieben hat. Hier siehst du, was noch da ist, und kannst es löschen; BackWPup muss dafür nicht installiert sein."
+
+msgid "BackWPup is still active. It creates its folders again, and its own list of backups no longer matches once files are deleted here. Deactivate it first if it is no longer used."
+msgstr "BackWPup ist noch aktiv. Es legt seine Ordner wieder an, und seine eigene Backup-Liste stimmt nicht mehr, sobald hier Dateien gelöscht werden. Deaktiviere es vorher, wenn es nicht mehr gebraucht wird."
+
+msgid "No BackWPup files found."
+msgstr "Keine BackWPup-Dateien gefunden."
+
+msgid "Searched: folders named \"backwpup\" or \"backwpup-…\" in wp-content and in the uploads folder, and the folders set in BackWPup jobs."
+msgstr "Durchsucht: Ordner mit dem Namen „backwpup“ oder „backwpup-…“ in wp-content und im Uploads-Ordner sowie die in BackWPup-Aufträgen eingestellten Ordner."
+
+msgid "%1$d file, %2$s in total"
+msgid_plural "%1$d files, %2$s in total"
+msgstr[0] "%1$d Datei, insgesamt %2$s"
+msgstr[1] "%1$d Dateien, insgesamt %2$s"
+
+msgid "This folder is set in a BackWPup job. Only archives and BackWPup logs in it are listed; other files and the folder itself are not touched."
+msgstr "Dieser Ordner ist in einem BackWPup-Auftrag eingestellt. Aufgelistet werden nur Archive und BackWPup-Logs darin; andere Dateien und der Ordner selbst bleiben unberührt."
+
+msgid "No backups left in this folder, only the folder itself and its protection files."
+msgstr "In diesem Ordner liegen keine Backups mehr, nur noch der Ordner selbst und seine Schutzdateien."
+
+msgid "Select all"
+msgstr "Alle auswählen"
+
+msgid "Type"
+msgstr "Art"
+
+msgid "Modified"
+msgstr "Geändert"
+
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d Datei"
+msgstr[1] "%d Dateien"
+
+msgid "(at least; the folder holds more files than were counted)"
+msgstr "(mindestens; der Ordner enthält mehr Dateien, als gezählt wurden)"
+
+msgid "Only the first %d files are listed. \"Delete folder\" removes all of them."
+msgstr "Es werden nur die ersten %d Dateien aufgelistet. „Ordner löschen“ entfernt alle."
+
+msgid "Delete the selected files permanently?"
+msgstr "Die ausgewählten Dateien endgültig löschen?"
+
+msgid "Delete selected files"
+msgstr "Ausgewählte Dateien löschen"
+
+msgid "Delete the folder %s with everything in it permanently?"
+msgstr "Den Ordner %s mit allem darin endgültig löschen?"
+
+msgid "Delete folder"
+msgstr "Ordner löschen"
+
+msgid "Backup archive"
+msgstr "Backup-Archiv"
+
+msgid "Work file"
+msgstr "Arbeitsdatei"
+
+msgid "Restore file"
+msgstr "Wiederherstellungsdatei"
+
+msgid "Other file"
+msgstr "Sonstige Datei"
+
+msgid "This folder cannot be deleted."
+msgstr "Dieser Ordner kann nicht gelöscht werden."
+
+msgid "Folder deleted."
+msgstr "Ordner gelöscht."
+
+msgid "Select at least one file."
+msgstr "Wähle mindestens eine Datei aus."
+
+msgid "%1$d file deleted, %2$s freed."
+msgid_plural "%1$d files deleted, %2$s freed."
+msgstr[0] "%1$d Datei gelöscht, %2$s frei geworden."
+msgstr[1] "%1$d Dateien gelöscht, %2$s frei geworden."
+
+msgid "Could not delete: %s"
+msgstr "Konnte nicht gelöscht werden: %s"

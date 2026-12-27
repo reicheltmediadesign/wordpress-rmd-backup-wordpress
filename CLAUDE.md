@@ -15,6 +15,7 @@ WordPress-Plugin von reichelt media.design: schlankes Backup (Dateien + Datenban
 - `Log\Logger` (eine Datei pro Lauf, Englisch), `Log\LogStore` (Historie in `rmd_bwp_runs`, max. 50 Einträge – keine großen Optionen, siehe BackWPup-Timeout in `rmd-wordpress.git/knowledge/debugging/`).
 - Ablage `wp-content/rmd-backup-wordpress/{backups,logs,tmp}`, überschreibbar per `RMD_BWP_STORAGE_DIR`. Der Ordner ist immer ausgeschlossen; `rmd_bwp_job`/`_lock`/`_cancel` fehlen im Dump.
 - `Rest\BackupController` (Admin treibt manuelle Läufe), `Admin\Page` (Werkzeuge → Backups, Tabs) mit `assets/js/admin.js` (Vanilla, `wp-api-fetch`), `Cli` (`wp rmd-backup …`), `SiteHealth`, `Notifier`.
+- `Legacy\BackWPup` (Tab „BackWPup“): listet und löscht Hinterlassenschaften von BackWPup. Namensschemata in `Domain\BackWPupFiles` (mit Test): Ordner `backwpup` / `backwpup-…` in `wp-content` und Uploads gehören BackWPup komplett (rekursiv, ganzer Ordner löschbar); Ordner aus `backwpup_jobs` (`backupdir`) und `backwpup_cfg_logfolder` nur mit Archiven/Logs direkt darin, Ordner bleibt. Gelöscht wird nur, was der Scan selbst findet (Formular schickt `md5` des relativen Pfads, keine Pfade); WordPress-, Plugin-, Theme- und der eigene Ablageordner sind ausgeschlossen (`is_protected`). Neue BackWPup-Layouts dort ergänzen.
 - Zugriff: `manage_options`; jede Schreibaktion mit Nonce. Kein Restore (bewusst; README beschreibt den manuellen Weg).
 
 ## Code-Regeln
