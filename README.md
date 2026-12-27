@@ -17,6 +17,7 @@ Lightweight backup plugin for WordPress. Every run creates **one zip** with the 
 - **Protected storage** in `wp-content/rmd-backup-wordpress/` with deny rules for Apache and IIS and a random part in every file name.
 - **WP-CLI** commands for reliable runs from a server cron job.
 - **Site Health** checks for the backup folder, free disk space and overdue or failed scheduled runs.
+- **Cleaning up after BackWPup:** lists the backups, logs and work files BackWPup left on the site, whatever folder and file names its version used, and deletes them.
 
 ## Requirements
 
@@ -35,6 +36,18 @@ WordPress 6.8 or newer, PHP 8.1 or newer, a single site (no multisite). The zlib
 - **Download or delete** stored backups in the list below.
 - **Schedules, retention and notifications** are set per profile on the *Profiles* tab.
 - **Logs** of all runs are on the *Logs* tab.
+- **Leftovers of BackWPup** are on the *BackWPup* tab, see below.
+
+### Cleaning up after BackWPup
+
+BackWPup changed its folder and file names several times and no longer deletes everything older versions wrote. The *BackWPup* tab shows what is still on the site, with type, date and size, and the total. BackWPup does not have to be installed for this.
+
+| Where | What is listed | What can be deleted |
+| --- | --- | --- |
+| Folders named `backwpup` or `backwpup-…` in `wp-content` and in the uploads folder, e.g. `uploads/backwpup-1a2b3c-backups/`, `-logs/`, `-temp/` (up to BackWPup 4.0.3), `uploads/backwpup/1a2b3c/` (since 4.0.4), `uploads/backwpup-restore…/` | Every file including subfolders, except the protection files (`.htaccess`, `index.php`, …) | Selected files, or the whole folder |
+| Folders set as backup or log folder in BackWPup jobs | Only archives (`.zip`, `.tar`, `.tar.gz`, `.tar.bz2`) and BackWPup logs (`backwpup_log_….html`) directly in the folder | Selected files; other files and the folder stay |
+
+Folders of WordPress itself, of plugins and themes and of this plugin are never offered, even if a job points to them. Deleting cannot be undone, so download what you still need by SFTP first. If BackWPup is still active, deactivate it before cleaning up: it creates its folders again and its own backup list no longer matches.
 
 ### Files
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Tools → Backups: run backups, list and download archives, edit profiles,
- * read logs and change the settings.
+ * read logs, change the settings and clean up what BackWPup left behind.
  *
  * @package RMD\BackupWordpress
  */
@@ -16,9 +16,11 @@ use RMD\BackupWordpress\Destination\Destinations;
 use RMD\BackupWordpress\Destination\SftpDestination;
 use RMD\BackupWordpress\Destination\SftpSettings;
 use RMD\BackupWordpress\Domain\ArchiveName;
+use RMD\BackupWordpress\Domain\BackWPupFiles;
 use RMD\BackupWordpress\Domain\Profile;
 use RMD\BackupWordpress\Domain\Schedule;
 use RMD\BackupWordpress\Domain\SshKey;
+use RMD\BackupWordpress\Legacy\BackWPup;
 use RMD\BackupWordpress\Log\LogStore;
 use RMD\BackupWordpress\Notifier;
 use RMD\BackupWordpress\Plugin;
@@ -54,6 +56,7 @@ final class Page {
 		add_action( 'admin_post_rmd_bwp_download_pubkey', [ self::class, 'download_pubkey' ] );
 		add_action( 'admin_post_rmd_bwp_enable_remote', [ self::class, 'enable_remote' ] );
 		add_action( 'admin_post_rmd_bwp_schedule_full', [ self::class, 'schedule_full' ] );
+		add_action( 'admin_post_rmd_bwp_backwpup_cleanup', [ self::class, 'cleanup_backwpup' ] );
 		add_filter( 'plugin_action_links_' . RMD_BWP_BASENAME, [ self::class, 'action_links' ] );
 	}
 
@@ -146,6 +149,8 @@ final class Page {
 			self::render_logs();
 		} elseif ( 'settings' === $tab ) {
 			self::render_settings();
+		} elseif ( 'backwpup' === $tab ) {
+			self::render_backwpup();
 		} else {
 			self::render_backups();
 		}
@@ -158,6 +163,7 @@ final class Page {
 			'profiles' => __( 'Profiles', 'rmd-backup-wordpress' ),
 			'logs'     => __( 'Logs', 'rmd-backup-wordpress' ),
 			'settings' => __( 'Settings', 'rmd-backup-wordpress' ),
+			'backwpup' => __( 'BackWPup', 'rmd-backup-wordpress' ),
 		];
 		echo '<nav class="nav-tab-wrapper">';
 		foreach ( $tabs as $tab => $label ) {
@@ -673,6 +679,126 @@ final class Page {
 			esc_html__( 'Save and test connection', 'rmd-backup-wordpress' )
 		);
 		echo '</form>';
+	}
+
+	/**
+	 * Backups, logs and work files BackWPup left on the site, per folder, with
+	 * the means to delete them.
+	 */
+	private static function render_backwpup(): void {
+		echo '<p>' . esc_html__( 'Backups, logs and work files that BackWPup left on this site. BackWPup changed its folder and file names several times and no longer cleans up everything it once wrote. Here you can see what is still there and delete it; this does not need BackWPup to be installed.', 'rmd-backup-wordpress' ) . '</p>';
+		if ( BackWPup::is_active() ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'BackWPup is still active. It creates its folders again, and its own list of backups no longer matches once files are deleted here. Deactivate it first if it is no longer used.', 'rmd-backup-wordpress' ) . '</p></div>';
+		}
+
+		$folders = BackWPup::folders();
+		if ( [] === $folders ) {
+			echo '<p><strong>' . esc_html__( 'No BackWPup files found.', 'rmd-backup-wordpress' ) . '</strong></p>';
+			echo '<p class="description">' . esc_html__( 'Searched: folders named "backwpup" or "backwpup-…" in wp-content and in the uploads folder, and the folders set in BackWPup jobs.', 'rmd-backup-wordpress' ) . '</p>';
+			return;
+		}
+
+		printf(
+			'<p><strong>%s</strong></p>',
+			esc_html(
+				sprintf(
+					/* translators: 1: number of files, 2: total size */
+					_n( '%1$d file, %2$s in total', '%1$d files, %2$s in total', (int) array_sum( array_column( $folders, 'count' ) ), 'rmd-backup-wordpress' ),
+					(int) array_sum( array_column( $folders, 'count' ) ),
+					(string) size_format( (int) array_sum( array_column( $folders, 'size' ) ) )
+				)
+			)
+		);
+
+		$labels = self::backwpup_type_labels();
+		foreach ( $folders as $folder ) {
+			$display = BackWPup::display_path( $folder['path'] );
+			echo '<h2><code>' . esc_html( $display ) . '</code></h2>';
+			if ( ! $folder['owned'] ) {
+				echo '<p class="description">' . esc_html__( 'This folder is set in a BackWPup job. Only archives and BackWPup logs in it are listed; other files and the folder itself are not touched.', 'rmd-backup-wordpress' ) . '</p>';
+			}
+
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			echo '<input type="hidden" name="action" value="rmd_bwp_backwpup_cleanup">';
+			printf( '<input type="hidden" name="folder" value="%s">', esc_attr( $folder['id'] ) );
+			// One form per folder: wp_nonce_field() would repeat its id.
+			printf( '<input type="hidden" name="_wpnonce" value="%s">', esc_attr( wp_create_nonce( 'rmd_bwp_backwpup_cleanup' ) ) );
+
+			if ( 0 === $folder['count'] ) {
+				echo '<p>' . esc_html__( 'No backups left in this folder, only the folder itself and its protection files.', 'rmd-backup-wordpress' ) . '</p>';
+			} else {
+				echo '<table class="widefat striped rmd-bwp-table"><thead><tr>';
+				echo '<td class="check-column"><input type="checkbox" aria-label="' . esc_attr__( 'Select all', 'rmd-backup-wordpress' ) . '"></td>';
+				echo '<th>' . esc_html__( 'File', 'rmd-backup-wordpress' ) . '</th>';
+				echo '<th>' . esc_html__( 'Type', 'rmd-backup-wordpress' ) . '</th>';
+				echo '<th>' . esc_html__( 'Modified', 'rmd-backup-wordpress' ) . '</th>';
+				echo '<th class="num">' . esc_html__( 'Size', 'rmd-backup-wordpress' ) . '</th>';
+				echo '</tr></thead><tbody>';
+				foreach ( $folder['files'] as $file ) {
+					printf(
+						'<tr><th scope="row" class="check-column"><input type="checkbox" name="files[]" value="%1$s" aria-label="%2$s"></th><td><code>%3$s</code></td><td>%4$s</td><td>%5$s</td><td class="num">%6$s</td></tr>',
+						esc_attr( $file['key'] ),
+						esc_attr( $file['path'] ),
+						esc_html( $file['path'] ),
+						esc_html( $labels[ $file['type'] ] ?? $file['type'] ),
+						esc_html( self::date( $file['modified'] ) ),
+						esc_html( (string) size_format( $file['size'] ) )
+					);
+				}
+				echo '</tbody><tfoot><tr><th></th><th colspan="3">' . esc_html(
+					sprintf(
+						/* translators: %d: number of files */
+						_n( '%d file', '%d files', $folder['count'], 'rmd-backup-wordpress' ),
+						$folder['count']
+					) . ( $folder['incomplete'] ? ' ' . __( '(at least; the folder holds more files than were counted)', 'rmd-backup-wordpress' ) : '' )
+				) . '</th><th class="num">' . esc_html( (string) size_format( $folder['size'] ) ) . '</th></tr></tfoot></table>';
+				if ( $folder['count'] > count( $folder['files'] ) ) {
+					echo '<p class="description">' . esc_html(
+						sprintf(
+							/* translators: %d: number of files */
+							__( 'Only the first %d files are listed. "Delete folder" removes all of them.', 'rmd-backup-wordpress' ),
+							count( $folder['files'] )
+						)
+					) . '</p>';
+				}
+			}
+
+			echo '<p>';
+			if ( $folder['count'] > 0 ) {
+				printf(
+					'<button type="submit" name="rmd_bwp_do" value="delete_selected" class="button rmd-bwp-confirm" data-confirm="%s">%s</button> ',
+					esc_attr__( 'Delete the selected files permanently?', 'rmd-backup-wordpress' ),
+					esc_html__( 'Delete selected files', 'rmd-backup-wordpress' )
+				);
+			}
+			if ( $folder['owned'] ) {
+				printf(
+					'<button type="submit" name="rmd_bwp_do" value="delete_folder" class="button button-link-delete rmd-bwp-confirm" data-confirm="%s">%s</button>',
+					esc_attr(
+						sprintf(
+							/* translators: %s: folder path */
+							__( 'Delete the folder %s with everything in it permanently?', 'rmd-backup-wordpress' ),
+							$display
+						)
+					),
+					esc_html__( 'Delete folder', 'rmd-backup-wordpress' )
+				);
+			}
+			echo '</p></form>';
+		}
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	private static function backwpup_type_labels(): array {
+		return [
+			BackWPupFiles::ARCHIVE => __( 'Backup archive', 'rmd-backup-wordpress' ),
+			BackWPupFiles::LOG     => __( 'Log', 'rmd-backup-wordpress' ),
+			BackWPupFiles::TEMP    => __( 'Work file', 'rmd-backup-wordpress' ),
+			BackWPupFiles::RESTORE => __( 'Restore file', 'rmd-backup-wordpress' ),
+			BackWPupFiles::OTHER   => __( 'Other file', 'rmd-backup-wordpress' ),
+		];
 	}
 
 	/**
@@ -1422,6 +1548,51 @@ final class Page {
 				]
 			)
 		);
+	}
+
+	/**
+	 * Deletes selected BackWPup files of one folder, or the whole folder.
+	 */
+	public static function cleanup_backwpup(): void {
+		self::guard( 'rmd_bwp_backwpup_cleanup' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in guard().
+		$folder = isset( $_POST['folder'] ) ? sanitize_key( wp_unslash( $_POST['folder'] ) ) : '';
+		$action = isset( $_POST['rmd_bwp_do'] ) ? sanitize_key( wp_unslash( $_POST['rmd_bwp_do'] ) ) : '';
+		$keys   = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? array_map( 'sanitize_key', array_filter( wp_unslash( $_POST['files'] ), 'is_string' ) ) : [];
+		// phpcs:enable
+
+		if ( 'delete_folder' === $action ) {
+			try {
+				BackWPup::delete_folder( $folder );
+			} catch ( Throwable $e ) {
+				self::fail( wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), 'backwpup' );
+			}
+			set_transient( self::ERRORS_TRANSIENT . 'success_' . get_current_user_id(), __( 'Folder deleted.', 'rmd-backup-wordpress' ), MINUTE_IN_SECONDS );
+			self::redirect( self::url( [ 'tab' => 'backwpup' ] ) );
+		}
+
+		if ( [] === $keys ) {
+			self::fail( __( 'Select at least one file.', 'rmd-backup-wordpress' ), 'backwpup' );
+		}
+		$result  = BackWPup::delete_files( $folder, array_values( $keys ) );
+		$message = sprintf(
+			/* translators: 1: number of files, 2: size */
+			_n( '%1$d file deleted, %2$s freed.', '%1$d files deleted, %2$s freed.', $result['deleted'], 'rmd-backup-wordpress' ),
+			$result['deleted'],
+			(string) size_format( $result['size'] )
+		);
+		if ( [] !== $result['failed'] ) {
+			self::fail(
+				$message . ' ' . sprintf(
+					/* translators: %s: list of file names */
+					__( 'Could not delete: %s', 'rmd-backup-wordpress' ),
+					implode( ', ', $result['failed'] )
+				),
+				'backwpup'
+			);
+		}
+		set_transient( self::ERRORS_TRANSIENT . 'success_' . get_current_user_id(), $message, MINUTE_IN_SECONDS );
+		self::redirect( self::url( [ 'tab' => 'backwpup' ] ) );
 	}
 
 	public static function download_pubkey(): void {
