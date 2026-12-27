@@ -5,6 +5,8 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-27
+
 ### Added
 
 - *BackWPup* tab: lists the backups, logs and work files BackWPup left on the site, per folder with type, date and size, and deletes selected files or whole folders. Finds all folder layouts BackWPup used (`uploads/backwpup-<hash>-backups|logs|temp`, `uploads/backwpup/<hash>/…`, `backwpup-restore…`, the same directly in `wp-content`) and the folders set in its jobs. BackWPup does not have to be installed.
