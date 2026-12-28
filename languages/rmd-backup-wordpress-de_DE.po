@@ -238,8 +238,12 @@ msgstr "Ausführen"
 msgid "Time"
 msgstr "Uhrzeit"
 
-msgid "HH:MM in the time zone of the site. For hourly runs only the minute counts."
-msgstr "HH:MM in der Zeitzone der Website. Bei stündlichen Läufen zählt nur die Minute."
+msgid "Random time"
+msgstr "Zufällige Uhrzeit"
+
+#. translators: 1: time, 2: time
+msgid "HH:MM in the time zone of the site. For hourly runs only the minute counts. \"Random time\" picks a time between %1$s and %2$s, so that sites sharing one SFTP server do not all back up at the same moment."
+msgstr "HH:MM in der Zeitzone der Website. Bei stündlichen Läufen zählt nur die Minute. „Zufällige Uhrzeit“ wählt eine Zeit zwischen %1$s und %2$s Uhr, damit Websites, die sich einen SFTP-Server teilen, nicht alle gleichzeitig sichern."
 
 msgid "Day of the week"
 msgstr "Wochentag"

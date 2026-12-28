@@ -4,7 +4,7 @@
  * data-status = running|success|warning|error|cancelled), .rmd-bwp-bar,
  * .rmd-bwp-table, .rmd-bwp-badge-<status>, .rmd-bwp-log (log view),
  * .rmd-bwp-pubkey (public SSH key in the SFTP settings), .rmd-bwp-setup
- * (setup steps on the settings tab).
+ * (setup steps on the settings tab), .rmd-bwp-time (time field of a profile).
  */
 
 .rmd-bwp .nav-tab-wrapper {
@@ -98,6 +98,11 @@
 .rmd-bwp-check {
 	display: block;
 	margin-bottom: 4px;
+}
+
+.rmd-bwp .rmd-bwp-time {
+	width: 6em;
+	vertical-align: middle;
 }
 
 .rmd-bwp-log {

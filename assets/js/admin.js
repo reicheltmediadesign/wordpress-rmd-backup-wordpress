@@ -1,7 +1,7 @@
 /**
  * Runs a backup step by step through the REST API and shows its progress.
- * Also shows the schedule fields of the chosen interval and the SFTP login fields
- * of the chosen login method.
+ * Also shows the schedule fields of the chosen interval, picks a random start
+ * time and shows the SFTP login fields of the chosen login method.
  */
 ( function () {
 	'use strict';
@@ -19,6 +19,20 @@
 		const confirmLink = event.target.closest( '.rmd-bwp-confirm' );
 		if ( confirmLink && ! window.confirm( confirmLink.dataset.confirm || t.confirmDelete ) ) {
 			event.preventDefault();
+			return;
+		}
+
+		const randomButton = event.target.closest( '.rmd-bwp-random-time' );
+		const timeField = document.getElementById( 'rmd-bwp-time' );
+		if ( randomButton && timeField ) {
+			const span = parseInt( randomButton.dataset.minutes, 10 ) || 120;
+			const from = parseInt( randomButton.dataset.from, 10 ) || 0;
+			let value = timeField.value;
+			while ( value === timeField.value ) {
+				const minutes = ( from + Math.floor( Math.random() * span ) ) % 1440;
+				value = String( Math.floor( minutes / 60 ) ).padStart( 2, '0' ) + ':' + String( minutes % 60 ).padStart( 2, '0' );
+			}
+			timeField.value = value;
 			return;
 		}
 
