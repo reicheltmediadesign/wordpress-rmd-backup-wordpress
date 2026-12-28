@@ -4,7 +4,7 @@ Tags: backup, database backup, scheduled backup, cron, zip
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ Unpack the zip, upload the files into the WordPress folder and import database.s
 In wp-content/rmd-backup-wordpress/backups, protected by deny rules. Define RMD_BWP_STORAGE_DIR in wp-config.php to use a folder outside the web root.
 
 == Changelog ==
+
+= 0.7.1 =
+* New: "Random time" button in the schedule of a profile picks a start time between 02:00 and 04:00.
+* Changed: wider time field in the schedule of a profile.
 
 = 0.7.0 =
 * New: "BackWPup" tab that lists the backups, logs and work files BackWPup left on the site, in every folder layout it used, and deletes selected files or whole folders.
