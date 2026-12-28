@@ -5,6 +5,8 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] – 2026-12-28
+
 ### Added
 
 - Profile schedule: **Random time** button next to the time field picks a start time between 02:00 and 04:00.
