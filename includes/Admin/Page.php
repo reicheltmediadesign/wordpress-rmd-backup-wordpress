@@ -501,7 +501,22 @@ final class Page {
 		echo '<h3>' . esc_html__( 'Schedule', 'rmd-backup-wordpress' ) . '</h3>';
 		echo '<table class="form-table" role="presentation"><tbody>';
 		self::select_field( 'schedule', __( 'Run', 'rmd-backup-wordpress' ), (string) $values['schedule'], self::schedule_labels(), '' );
-		self::text_field( 'time', __( 'Time', 'rmd-backup-wordpress' ), (string) $values['time'], __( 'HH:MM in the time zone of the site. For hourly runs only the minute counts.', 'rmd-backup-wordpress' ), 'small-text', false, '03:00', 'rmd-bwp-when rmd-bwp-when-hourly rmd-bwp-when-daily rmd-bwp-when-weekly rmd-bwp-when-monthly' );
+		printf(
+			'<tr class="rmd-bwp-when rmd-bwp-when-hourly rmd-bwp-when-daily rmd-bwp-when-weekly rmd-bwp-when-monthly"><th scope="row"><label for="rmd-bwp-time">%1$s</label></th><td><input type="text" id="rmd-bwp-time" name="profile[time]" value="%2$s" class="rmd-bwp-time" placeholder="03:00"> <button type="button" class="button rmd-bwp-random-time" data-from="%3$d" data-minutes="%4$d">%5$s</button><p class="description">%6$s</p></td></tr>',
+			esc_html__( 'Time', 'rmd-backup-wordpress' ),
+			esc_attr( (string) $values['time'] ),
+			(int) ( Schedule::SPREAD_FROM_HOUR * 60 ),
+			(int) Schedule::SPREAD_MINUTES,
+			esc_html__( 'Random time', 'rmd-backup-wordpress' ),
+			esc_html(
+				sprintf(
+					/* translators: 1: time, 2: time */
+					__( 'HH:MM in the time zone of the site. For hourly runs only the minute counts. "Random time" picks a time between %1$s and %2$s, so that sites sharing one SFTP server do not all back up at the same moment.', 'rmd-backup-wordpress' ),
+					Schedule::spread_time( 0 ),
+					sprintf( '%02d:00', Schedule::SPREAD_FROM_HOUR + intdiv( Schedule::SPREAD_MINUTES, 60 ) )
+				)
+			)
+		);
 		self::select_field( 'weekday', __( 'Day of the week', 'rmd-backup-wordpress' ), (string) $values['weekday'], self::weekday_labels(), '', 'rmd-bwp-when rmd-bwp-when-weekly' );
 		self::number_field( 'monthday', __( 'Day of the month', 'rmd-backup-wordpress' ), (int) $values['monthday'], 1, 28, __( '1 to 28, so every month has this day.', 'rmd-backup-wordpress' ), 'rmd-bwp-when rmd-bwp-when-monthly' );
 		echo '</tbody></table>';

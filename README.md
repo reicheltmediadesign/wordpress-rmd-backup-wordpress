@@ -140,7 +140,7 @@ The plugin does not restore backups; do it by hand:
 | Leave out tables | empty | Table names with or without prefix. |
 | Transients | on | Leave out transients (temporary cache entries). |
 | Run | Only manually | Hourly, daily, weekly or monthly. |
-| Time | 03:00 | In the site's time zone; for hourly runs only the minute counts. |
+| Time | 03:00 | In the site's time zone; for hourly runs only the minute counts. **Random time** picks a time between 02:00 and 04:00, so that sites sharing one SFTP server do not all back up at the same moment. |
 | Day of the week / month | Monday / 1 | For weekly / monthly runs (day 1–28). |
 | Keep backups | 3 | Newest backups of this profile to keep on the site. 0 = no limit. |
 | Keep for days | 0 | Delete older backups of this profile on the site. 0 = no limit. |
