@@ -4,7 +4,7 @@ Tags: backup, database backup, scheduled backup, cron, zip
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.7.1
+Stable tag: 0.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ Unpack the zip, upload the files into the WordPress folder and import database.s
 In wp-content/rmd-backup-wordpress/backups, protected by deny rules. Define RMD_BWP_STORAGE_DIR in wp-config.php to use a folder outside the web root.
 
 == Changelog ==
+
+= 0.7.2 =
+* Fixed: a leftover SFTP password that can no longer be decrypted no longer raises a warning or a Site Health error while the SSH key login is in use.
+* Fixed: "Delete stored password" is also offered when the stored password can no longer be decrypted.
 
 = 0.7.1 =
 * New: "Random time" button in the schedule of a profile picks a start time between 02:00 and 04:00.

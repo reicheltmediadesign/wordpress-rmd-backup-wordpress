@@ -5,6 +5,13 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.2] – 2026-12-31
+
+### Fixed
+
+- SFTP settings and Site Health: a leftover password that can no longer be decrypted no longer raises a warning or a critical Site Health result while the SSH key login is in use. Only the secret of the login in use counts.
+- SFTP settings: **Delete stored password** is also offered when the stored password can no longer be decrypted.
+
 ## [0.7.1] – 2026-12-28
 
 ### Added
