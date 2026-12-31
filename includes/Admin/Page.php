@@ -845,7 +845,7 @@ final class Page {
 
 		echo '<hr><h2 id="sftp">' . esc_html__( 'Upload to SFTP (e.g. HiDrive)', 'rmd-backup-wordpress' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Profiles with "Upload to SFTP" copy their encrypted backups to this server, into a folder for this site. Use an account that can only reach its own folder and has no other protocols.', 'rmd-backup-wordpress' ) . '</p>';
-		if ( SftpSettings::password_unreadable() ) {
+		if ( SftpSettings::AUTH_PASSWORD === $sftp['auth'] && SftpSettings::password_unreadable() ) {
 			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The stored password can no longer be decrypted (the security keys in wp-config.php changed). Enter it again.', 'rmd-backup-wordpress' ) . '</p></div>';
 		}
 
@@ -874,7 +874,7 @@ final class Page {
 				esc_html__( 'Password', 'rmd-backup-wordpress' ),
 				esc_attr( '' === $sftp['password'] ? '' : __( 'unchanged', 'rmd-backup-wordpress' ) ),
 				esc_html__( 'Only for servers without SSH key login. With two-factor authentication on HiDrive the password login does not work. Stored encrypted with the security keys of wp-config.php; empty = keep the stored one.', 'rmd-backup-wordpress' ),
-				'' === $sftp['password'] ? '' : '<label><input type="checkbox" name="sftp[forget_password]" value="1"> ' . esc_html__( 'Delete stored password', 'rmd-backup-wordpress' ) . '</label>'
+				'' === $sftp['password'] && ! SftpSettings::password_unreadable() ? '' : '<label><input type="checkbox" name="sftp[forget_password]" value="1"> ' . esc_html__( 'Delete stored password', 'rmd-backup-wordpress' ) . '</label>'
 			);
 		}
 		self::sftp_field( 'path', __( 'Base folder', 'rmd-backup-wordpress' ), $sftp['path'], 'regular-text code', SftpSettings::DEFAULT_PATH, __( 'Folder for the backups of all sites, inside the own folder of the account (HiDrive: /users/<name>/backups). Empty = backups, "." = the own folder itself, a path starting with "/" is used as it is.', 'rmd-backup-wordpress' ) );

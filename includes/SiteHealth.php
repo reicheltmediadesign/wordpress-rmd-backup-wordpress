@@ -54,7 +54,7 @@ final class SiteHealth {
 				sprintf( __( 'Backups are written to %s. Create the folder or fix its permissions.', 'rmd-backup-wordpress' ), $root )
 			);
 		}
-		if ( SftpSettings::private_key_unreadable() || SftpSettings::password_unreadable() ) {
+		if ( SftpSettings::login_unreadable() ) {
 			return self::result(
 				'rmd_bwp_storage',
 				'critical',

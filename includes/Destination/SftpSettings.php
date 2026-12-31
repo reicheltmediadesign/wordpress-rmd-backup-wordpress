@@ -53,13 +53,13 @@ final class SftpSettings {
 		foreach ( self::FIELDS as $field ) {
 			$values[ $field ] = isset( $stored[ $field ] ) && is_scalar( $stored[ $field ] ) ? trim( (string) $stored[ $field ] ) : '';
 		}
-		foreach ( self::SEALED as $field ) {
-			$values[ $field ] = (string) Secret::open( $values[ $field ] );
-		}
-
-		// Installations from 0.1.0 have a password but no key: keep using it.
+		// Installations from 0.1.0 have a password but no key: keep using it,
+		// also when it cannot be decrypted any more.
 		if ( ! in_array( $values['auth'], [ self::AUTH_KEY, self::AUTH_PASSWORD ], true ) ) {
 			$values['auth'] = '' !== $values['password'] && '' === $values['private_key'] ? self::AUTH_PASSWORD : self::AUTH_KEY;
+		}
+		foreach ( self::SEALED as $field ) {
+			$values[ $field ] = (string) Secret::open( $values[ $field ] );
 		}
 
 		foreach ( self::FIELDS as $field ) {
@@ -97,6 +97,14 @@ final class SftpSettings {
 	 */
 	public static function private_key_unreadable(): bool {
 		return self::unreadable( 'private_key' );
+	}
+
+	/**
+	 * Whether the secret of the login in use cannot be decrypted. A leftover
+	 * of the other login (e.g. an old password next to an SSH key) is ignored.
+	 */
+	public static function login_unreadable(): bool {
+		return self::AUTH_PASSWORD === self::get()['auth'] ? self::password_unreadable() : self::private_key_unreadable();
 	}
 
 	public static function locked( string $field ): bool {
